@@ -66,7 +66,9 @@ class SignupScreen extends StatelessWidget {
                 TextField(
                   decoration: InputDecoration(
                     hintText: 'Enter pharmacy name',
-                    prefixIcon: const Icon(Icons.local_pharmacy_outlined),
+                    prefixIcon: const Icon(
+                      Icons.local_pharmacy_outlined,
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -89,7 +91,9 @@ class SignupScreen extends StatelessWidget {
                   keyboardType: TextInputType.emailAddress,
                   decoration: InputDecoration(
                     hintText: 'Enter your Gmail address',
-                    prefixIcon: const Icon(Icons.email_outlined),
+                    prefixIcon: const Icon(
+                      Icons.email_outlined,
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -112,7 +116,9 @@ class SignupScreen extends StatelessWidget {
                   obscureText: true,
                   decoration: InputDecoration(
                     hintText: 'Enter password',
-                    prefixIcon: const Icon(Icons.lock_outline),
+                    prefixIcon: const Icon(
+                      Icons.lock_outline,
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -121,6 +127,7 @@ class SignupScreen extends StatelessWidget {
 
                 const SizedBox(height: 20),
 
+                // Confirm Password
                 const Text(
                   'Confirm Password',
                   style: TextStyle(
@@ -135,7 +142,9 @@ class SignupScreen extends StatelessWidget {
                   obscureText: true,
                   decoration: InputDecoration(
                     hintText: 'Confirm your password',
-                    prefixIcon: const Icon(Icons.lock_outline),
+                    prefixIcon: const Icon(
+                      Icons.lock_outline,
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -185,18 +194,10 @@ class SignupScreen extends StatelessWidget {
                       ),
                     ),
 
-                    GestureDetector(
+                    LoginHoverLink(
                       onTap: () {
                         Navigator.pop(context);
                       },
-
-                      child: const Text(
-                        'Login',
-                        style: TextStyle(
-                          color: Color(0xFF168653),
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
                     ),
                   ],
                 ),
@@ -204,6 +205,59 @@ class SignupScreen extends StatelessWidget {
                 const SizedBox(height: 20),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class LoginHoverLink extends StatefulWidget {
+  final VoidCallback onTap;
+
+  const LoginHoverLink({
+    super.key,
+    required this.onTap,
+  });
+
+  @override
+  State<LoginHoverLink> createState() =>
+      _LoginHoverLinkState();
+}
+
+class _LoginHoverLinkState extends State<LoginHoverLink> {
+
+  bool isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+
+      onEnter: (_) {
+        setState(() {
+          isHovered = true;
+        });
+      },
+
+      onExit: (_) {
+        setState(() {
+          isHovered = false;
+        });
+      },
+
+      child: GestureDetector(
+        onTap: widget.onTap,
+
+        child: Text(
+          'Login',
+          style: TextStyle(
+            color: const Color(0xFF168653),
+            fontWeight: FontWeight.bold,
+
+            decoration: isHovered
+                ? TextDecoration.underline
+                : TextDecoration.none,
           ),
         ),
       ),
