@@ -1,5 +1,7 @@
 
+
 import 'package:flutter/material.dart';
+import 'signup_screen.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -8,6 +10,7 @@ class LoginScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
+
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -24,7 +27,6 @@ class LoginScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-
                 const SizedBox(height: 40),
 
                 const Center(
@@ -117,17 +119,21 @@ class LoginScreen extends StatelessWidget {
                 SizedBox(
                   width: double.infinity,
                   height: 55,
+
                   child: ElevatedButton(
                     onPressed: () {
                       // Firebase login will be added later
                     },
+
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF168653),
                       foregroundColor: Colors.white,
+
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
+
                     child: const Text(
                       'Login',
                       style: TextStyle(
@@ -143,27 +149,82 @@ class LoginScreen extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
+
                     const Text(
                       "Don't have an account? ",
-                      style: TextStyle(color: Colors.grey),
+                      style: TextStyle(
+                        color: Colors.grey,
+                      ),
                     ),
 
-                    GestureDetector(
+                    SignupHoverLink(
                       onTap: () {
-                        // Sign Up screen will be added later
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                            const SignupScreen(),
+                          ),
+                        );
                       },
-                      child: const Text(
-                        'Sign Up',
-                        style: TextStyle(
-                          color: Color(0xFF168653),
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
                     ),
                   ],
                 ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class SignupHoverLink extends StatefulWidget {
+  final VoidCallback onTap;
+
+  const SignupHoverLink({
+    super.key,
+    required this.onTap,
+  });
+
+  @override
+  State<SignupHoverLink> createState() =>
+      _SignupHoverLinkState();
+}
+
+class _SignupHoverLinkState extends State<SignupHoverLink> {
+
+  bool isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+
+      onEnter: (_) {
+        setState(() {
+          isHovered = true;
+        });
+      },
+
+      onExit: (_) {
+        setState(() {
+          isHovered = false;
+        });
+      },
+
+      child: GestureDetector(
+        onTap: widget.onTap,
+
+        child: Text(
+          'Sign Up',
+          style: TextStyle(
+            color: const Color(0xFF168653),
+            fontWeight: FontWeight.bold,
+
+            decoration: isHovered
+                ? TextDecoration.underline
+                : TextDecoration.none,
           ),
         ),
       ),
