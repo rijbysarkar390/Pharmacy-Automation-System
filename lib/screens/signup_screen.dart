@@ -127,7 +127,6 @@ class SignupScreen extends StatelessWidget {
 
                 const SizedBox(height: 20),
 
-                // Confirm Password
                 const Text(
                   'Confirm Password',
                   style: TextStyle(

@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'signup_screen.dart';
+import 'dashboard_screen.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -104,7 +105,8 @@ class LoginScreen extends StatelessWidget {
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
-                    onPressed: () {},
+                    onPressed: () {
+                    },
                     child: const Text(
                       'Forgot Password?',
                       style: TextStyle(
@@ -122,7 +124,12 @@ class LoginScreen extends StatelessWidget {
 
                   child: ElevatedButton(
                     onPressed: () {
-                      // Firebase login will be added later
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const DashboardScreen(),
+                        ),
+                      );
                     },
 
                     style: ElevatedButton.styleFrom(
