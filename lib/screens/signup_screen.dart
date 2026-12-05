@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'dashboard_screen.dart';
 
 class SignupScreen extends StatelessWidget {
   const SignupScreen({super.key});
@@ -158,9 +159,13 @@ class SignupScreen extends StatelessWidget {
 
                   child: ElevatedButton(
                     onPressed: () {
-                      // Firebase registration will be added later
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const DashboardScreen(),
+                        ),
+                      );
                     },
-
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF168653),
                       foregroundColor: Colors.white,
