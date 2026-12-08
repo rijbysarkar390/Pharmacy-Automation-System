@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'welcome_screen.dart';
+import 'manage_medicine_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -11,24 +12,59 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
-
   String selectedMenu = 'Dashboard';
 
   final Color sidebarColor = const Color(0xFF075B78);
   final Color backgroundColor = const Color(0xFFE8EEEE);
 
-  void selectMenu(String menu) {
+  Future<void> selectMenu(String menu) async {
+    final bool isMobile =
+        MediaQuery.of(context).size.width < 700;
+
+    if (isMobile) {
+      Navigator.pop(context);
+
+      await Future.delayed(
+        const Duration(milliseconds: 250),
+      );
+    }
+
+    if (!mounted) return;
+
+    if (menu == 'Dashboard') {
+      setState(() {
+        selectedMenu = 'Dashboard';
+      });
+      return;
+    }
+
+    if (menu == 'Manage Medicine Stock') {
+      setState(() {
+        selectedMenu = 'Manage Medicine Stock';
+      });
+
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) =>
+          const ManageMedicineScreen(),
+        ),
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        selectedMenu = 'Dashboard';
+      });
+
+      return;
+    }
+
     setState(() {
       selectedMenu = menu;
     });
 
-    if (menu != 'Dashboard') {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('$menu screen will be added later.'),
-        ),
-      );
-    }
+    showMessage('$menu screen will be added later.');
   }
 
   void logout() {
@@ -41,13 +77,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
+  void showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final bool isMobile =
+        MediaQuery.of(context).size.width < 700;
 
     return Scaffold(
       backgroundColor: backgroundColor,
 
-      drawer: MediaQuery.of(context).size.width < 700
+      drawer: isMobile
           ? Drawer(
         backgroundColor: sidebarColor,
         child: SafeArea(
@@ -59,18 +105,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
       body: SafeArea(
         child: Row(
           children: [
-
-            if (MediaQuery.of(context).size.width >= 700)
+            if (!isMobile)
               SizedBox(
-                width: 230,
+                width: 280,
                 child: buildSidebar(),
               ),
 
             Expanded(
               child: Column(
                 children: [
-
-                  buildTopBar(),
+                  buildTopBar(isMobile),
 
                   Expanded(
                     child: SingleChildScrollView(
@@ -80,7 +124,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         crossAxisAlignment:
                         CrossAxisAlignment.start,
                         children: [
-
                           const Text(
                             'Dashboard',
                             style: TextStyle(
@@ -94,8 +137,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
                           LayoutBuilder(
                             builder: (context, constraints) {
-
-                              int columns =
+                              final int columns =
                               constraints.maxWidth < 500
                                   ? 1
                                   : constraints.maxWidth < 900
@@ -113,7 +155,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 columns == 1 ? 3.2 : 2.0,
 
                                 children: [
-
                                   buildSummaryCard(
                                     'Total Medicines',
                                     '120',
@@ -143,6 +184,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           ),
 
                           const SizedBox(height: 25),
+
+                          // Empty dashboard panel
+                          Container(
+                            width: double.infinity,
+                            height: 320,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius:
+                              BorderRadius.circular(10),
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -157,20 +209,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget buildSidebar() {
-
     return Container(
       color: sidebarColor,
 
       child: Column(
         children: [
-
           const SizedBox(height: 20),
 
           const Padding(
             padding: EdgeInsets.all(15),
             child: Row(
               children: [
-
                 Icon(
                   Icons.local_pharmacy,
                   color: Colors.white,
@@ -179,12 +228,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
                 SizedBox(width: 10),
 
-                Text(
-                  'Pharmacy Automation System',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Text(
+                    'Pharmacy Automation System',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ],
@@ -197,7 +248,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
             child: SingleChildScrollView(
               child: Column(
                 children: [
-
                   buildMenuItem(
                     'Dashboard',
                     Icons.dashboard_outlined,
@@ -245,9 +295,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget buildMenuItem(String title, IconData icon) {
-
-    bool isSelected = selectedMenu == title;
+  Widget buildMenuItem(
+      String title,
+      IconData icon,
+      ) {
+    final bool isSelected = selectedMenu == title;
 
     return Padding(
       padding: const EdgeInsets.symmetric(
@@ -263,10 +315,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
           }
 
           selectMenu(title);
-
-          if (MediaQuery.of(context).size.width < 700) {
-            Navigator.pop(context);
-          }
         },
 
         child: Container(
@@ -279,13 +327,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
             color: isSelected
                 ? const Color(0xFF31BCE0)
                 : Colors.transparent,
-
             borderRadius: BorderRadius.circular(5),
           ),
 
           child: Row(
             children: [
-
               Icon(
                 icon,
                 color: Colors.white,
@@ -310,8 +356,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget buildTopBar() {
-
+  Widget buildTopBar(bool isMobile) {
     return Container(
       height: 65,
       color: Colors.white,
@@ -322,13 +367,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
       child: Row(
         children: [
-
-          if (MediaQuery.of(context).size.width < 700)
+          if (isMobile)
             Builder(
               builder: (context) {
                 return IconButton(
                   icon: const Icon(Icons.menu),
-
                   onPressed: () {
                     Scaffold.of(context).openDrawer();
                   },
@@ -345,6 +388,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   fontWeight: FontWeight.bold,
                   color: Colors.black,
                 ),
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ),
@@ -376,7 +420,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
       Color iconColor,
       Color cardColor,
       ) {
-
     return Container(
       padding: const EdgeInsets.all(12),
 
@@ -387,11 +430,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
       child: Row(
         children: [
-
           CircleAvatar(
             radius: 19,
             backgroundColor: Colors.white,
-
             child: Icon(
               icon,
               color: iconColor,
@@ -405,9 +446,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
-
               children: [
-
                 Text(
                   title,
                   style: const TextStyle(
